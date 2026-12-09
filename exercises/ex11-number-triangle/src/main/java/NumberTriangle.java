@@ -109,7 +109,15 @@ public class NumberTriangle {
     //       value of wherever you ended up. An empty path means "stay here".
     //       Hint: String#charAt(int) and String#length() are all you need for the
     //       iterative version; a recursive version can use String#substring(1).
-    return 0;
+    if (path.isEmpty()) {
+      return this.root;
+    }
+    char direction = path.charAt(0);
+    if (direction == 'l'){
+      return this.left.retrieve(path.substring(1));
+    } else {
+      return this.right.retrieve(path.substring(1));
+    }
   }
 
   /**
@@ -173,6 +181,8 @@ public class NumberTriangle {
 
     // We need to return the top of the NumberTriangle, so here is a variable for it.
     NumberTriangle top = null;
+    // setup memory of previous row to assign children nodes
+    NumberTriangle[] prevRow = null;
 
     String line = br.readLine();
     while (line != null) {
@@ -181,13 +191,35 @@ public class NumberTriangle {
       // prints the contents of the file when you run it.
       System.out.println(line);
 
+
       // TODO: process the line. Splitting it on spaces gives you the numbers in
       //       this row; make a NumberTriangle for each one, then wire this row up
       //       as the children of the previous row. Remember the aliasing: the
       //       right child of one node is the left child of the next node over.
 
       // read the next line
+      String[] tokens = line.trim().split(" ");
+      // setup an array to hold the current line's data
+      NumberTriangle[] currentRow = new NumberTriangle[tokens.length];
+      // input data
+      for(int i = 0; i < tokens.length; i++) {
+        currentRow[i] = new NumberTriangle(Integer.parseInt(tokens[i]));
+      }
+      // assign object references as children nodes of previous
+      if (prevRow == null){
+        top = currentRow[0];
+      } else {
+        for (int j = 0; j < prevRow.length; j++){
+          prevRow[j].setLeft(currentRow[j]);
+          prevRow[j].setRight(currentRow[j+1]);
+
+        }
+      }
+      // set the "previous row" to the new row
+      prevRow = currentRow;
       line = br.readLine();
+
+
     }
     br.close();
     return top;
