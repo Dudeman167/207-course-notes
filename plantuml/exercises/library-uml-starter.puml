@@ -20,6 +20,14 @@ hide empty members
 ' (Putting the parent/interface on the LEFT of the arrow keeps it on top, which
 '  is the convention used in these notes.)
 
+
+interface Borrowable {
+  - getLoanPeriodDays() : int
+  - isOnLoan() : boolean
+  - borrow(member : Member) : Loan
+  - placeHold(member : Member) : Hold
+}
+
 abstract class Item {
   - title : String
   - catalogueNumber : String
@@ -27,19 +35,58 @@ abstract class Item {
   + getCatalogueNumber() : String
 }
 
-' TODO: add boxes for Book and DVD. What differs between them — a whole class,
-'       or just the value of a loan-period field?
+class ReferenceItem {
+}
 
-' TODO: reference-only items cannot be borrowed at all. Decide how to say that
-'       in the diagram: a subclass, or an interface (e.g. "Borrowable") that
-'       only some items realize?
+class BorrowableItem {
+  - loanPeriodDays : int
+  - onLoan : boolean
+  + getLoanPeriodDays() : int
+  + isOnLoan() : boolean
+  + borrow(member : Member) : Loan
+  + placeHold(member : Member) : Hold
+}
+Item <|-- ReferenceItem
+Item <|-- BorrowableItem
+Borrowable <|.. BorrowableItem
 
-' TODO: add Member and Librarian. What do they have in common? Add the common
-'       supertype if you think one is warranted.
+abstract class User{
+  # userId : String
+  + login() : boolean
+}
 
-' TODO: add whatever represents a hold, and connect it to the classes that need
-'       to know about it.
+class Member {
+  - lateFeeBalance : double
+  + borrowItem(item : Borrowable) : Loan
+  + placeHold (item : Borrowable) : Hold
+  + getLateFeeBalance() : double
+}
 
-' TODO: add the arrows between all of your types.
+class Librarian {
+  + addItem(catalogue : Catalogue, item : Item) : void
+  + waiveLateFee(member : Member, amount : double) : void
+}
+
+User <|-- Member
+User <|-- Librarian
+
+class Catalogue {
+  - items : List<Item>
+  + addItem(item : Item) : void
+  + findItem(catalogueNumber : String) : Item
+}
+
+class Loan {
+  - borrowDate : LocalDate
+  - dueDate : LocalDate
+  + isOverdue() : boolean
+}
+
+class Hold {
+  - placedDate : LocalDate
+}
+
+
+
 
 @enduml
